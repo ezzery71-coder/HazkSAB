@@ -1,0 +1,458 @@
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "MoveUpUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create a small frame to hold the buttons
+local frame = Instance.new("Frame")
+frame.Name = "ButtonFrame"
+frame.Size = UDim2.new(0, 140, 0, 200)
+frame.Position = UDim2.new(0.05, 0, 0.7, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = frame
+
+local btn = Instance.new("TextButton")
+btn.Name = "MoveUpButton"
+btn.Text = "Move Up"
+btn.Size = UDim2.new(1, -20, 0, 36)
+btn.Position = UDim2.new(0, 10, 0, 12)
+btn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn.Font = Enum.Font.SourceSansSemibold
+btn.TextSize = 18
+btn.Parent = frame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = btn
+
+local spawnBtn = Instance.new("TextButton")
+spawnBtn.Name = "SpawnPlatformButton"
+spawnBtn.Text = "Spawn Platform"
+spawnBtn.Size = UDim2.new(1, -20, 0, 36)
+spawnBtn.Position = UDim2.new(0, 10, 0, 58)
+spawnBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 120)
+spawnBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+spawnBtn.Font = Enum.Font.SourceSansSemibold
+spawnBtn.TextSize = 18
+spawnBtn.Parent = frame
+
+local spawnBtnCorner = Instance.new("UICorner")
+spawnBtnCorner.CornerRadius = UDim.new(0, 10)
+spawnBtnCorner.Parent = spawnBtn
+-- ESP SETTINGS UI (hidden by default, shown when ESP button pressed)
+local espManagerFrame = Instance.new("Frame")
+espManagerFrame.Name = "ESPManagerFrame"
+espManagerFrame.Size = UDim2.new(0, 180, 0, 110)
+espManagerFrame.Position = UDim2.new(0, frame.Position.X.Offset + frame.Size.X.Offset + 20, 0, frame.Position.Y.Offset)
+espManagerFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 80)
+espManagerFrame.Visible = false
+espManagerFrame.Parent = gui
+espManagerFrame.ZIndex = 30
+
+local espManagerCorner = Instance.new("UICorner")
+espManagerCorner.CornerRadius = UDim.new(0, 12)
+espManagerCorner.Parent = espManagerFrame
+
+local espManagerLabel = Instance.new("TextLabel")
+espManagerLabel.Name = "ESPManagerLabel"
+espManagerLabel.Text = "Настройки ESP:"
+espManagerLabel.Size = UDim2.new(1, -20, 0, 20)
+espManagerLabel.Position = UDim2.new(0, 10, 0, 8)
+espManagerLabel.BackgroundTransparency = 1
+espManagerLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+espManagerLabel.Font = Enum.Font.SourceSans
+espManagerLabel.TextSize = 14
+espManagerLabel.Parent = espManagerFrame
+
+local espManagerBox = Instance.new("TextBox")
+espManagerBox.Name = "ESPManagerBox"
+espManagerBox.Text = ""
+espManagerBox.PlaceholderText = "Введите имя блока"
+espManagerBox.Size = UDim2.new(1, -20, 0, 22)
+espManagerBox.Position = UDim2.new(0, 10, 0, 32)
+espManagerBox.BackgroundColor3 = Color3.fromRGB(80, 80, 120)
+espManagerBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+espManagerBox.Font = Enum.Font.SourceSans
+espManagerBox.TextSize = 14
+espManagerBox.ClearTextOnFocus = false
+espManagerBox.Parent = espManagerFrame
+
+local espManagerBoxCorner = Instance.new("UICorner")
+espManagerBoxCorner.CornerRadius = UDim.new(0, 8)
+espManagerBoxCorner.Parent = espManagerBox
+
+local espAddBtn = Instance.new("TextButton")
+espAddBtn.Name = "ESPAddButton"
+espAddBtn.Text = "Добавить"
+espAddBtn.Size = UDim2.new(0, 80, 0, 24)
+espAddBtn.Position = UDim2.new(0, 50, 0, 60)
+espAddBtn.BackgroundColor3 = Color3.fromRGB(120, 180, 120)
+espAddBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+espAddBtn.Font = Enum.Font.SourceSansSemibold
+espAddBtn.TextSize = 14
+espAddBtn.Parent = espManagerFrame
+
+local espAddBtnCorner = Instance.new("UICorner")
+espAddBtnCorner.CornerRadius = UDim.new(0, 8)
+espAddBtnCorner.Parent = espAddBtn
+
+-- Message label at the bottom of ESP settings UI
+local espMessageLabel = Instance.new("TextLabel")
+espMessageLabel.Name = "ESPMessageLabel"
+espMessageLabel.Size = UDim2.new(1, -20, 0, 24)
+espMessageLabel.Position = UDim2.new(0, 10, 1, -28)
+espMessageLabel.BackgroundTransparency = 0.5
+espMessageLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+espMessageLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+espMessageLabel.TextScaled = true
+espMessageLabel.Text = ""
+espMessageLabel.Visible = false
+espMessageLabel.Parent = espManagerFrame
+
+-- Default values
+local moveHeight = 6
+local moveSpeed = 6
+
+local menu = Instance.new("Frame")
+menu.Name = "SettingsMenu"
+menu.Size = UDim2.new(0, 180, 0, 140)
+menu.Position = UDim2.new(0, frame.Position.X.Offset + 150, 0, frame.Position.Y.Offset)
+menu.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+menu.Visible = false
+menu.Parent = gui
+menu.AnchorPoint = Vector2.new(0, 0)
+menu.ZIndex = 10
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 14)
+menuCorner.Parent = menu
+
+local title = Instance.new("TextLabel")
+title.Text = "Move Up Settings"
+title.Size = UDim2.new(1, 0, 0, 28)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = menu
+
+local heightLabel = Instance.new("TextLabel")
+heightLabel.Text = "Height (studs):"
+heightLabel.Size = UDim2.new(0, 100, 0, 22)
+heightLabel.Position = UDim2.new(0, 10, 0, 36)
+heightLabel.BackgroundTransparency = 1
+heightLabel.TextColor3 = Color3.fromRGB(220,220,220)
+heightLabel.Font = Enum.Font.SourceSans
+heightLabel.TextSize = 16
+heightLabel.Parent = menu
+
+local heightBox = Instance.new("TextBox")
+heightBox.Text = tostring(moveHeight)
+heightBox.Size = UDim2.new(0, 60, 0, 22)
+heightBox.Position = UDim2.new(0, 110, 0, 36)
+heightBox.BackgroundColor3 = Color3.fromRGB(80,80,80)
+heightBox.TextColor3 = Color3.fromRGB(255,255,255)
+heightBox.Font = Enum.Font.SourceSans
+heightBox.TextSize = 16
+heightBox.Parent = menu
+
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Text = "Speed (studs/sec):"
+speedLabel.Size = UDim2.new(0, 120, 0, 22)
+speedLabel.Position = UDim2.new(0, 10, 0, 66)
+speedLabel.BackgroundTransparency = 1
+speedLabel.TextColor3 = Color3.fromRGB(220,220,220)
+speedLabel.Font = Enum.Font.SourceSans
+speedLabel.TextSize = 16
+speedLabel.Parent = menu
+
+local speedBox = Instance.new("TextBox")
+speedBox.Text = tostring(moveSpeed)
+speedBox.Size = UDim2.new(0, 40, 0, 22)
+speedBox.Position = UDim2.new(0, 130, 0, 66)
+speedBox.BackgroundColor3 = Color3.fromRGB(80,80,80)
+speedBox.TextColor3 = Color3.fromRGB(255,255,255)
+speedBox.Font = Enum.Font.SourceSans
+speedBox.TextSize = 16
+speedBox.Parent = menu
+
+local applyBtn = Instance.new("TextButton")
+applyBtn.Text = "Apply"
+applyBtn.Size = UDim2.new(0, 70, 0, 28)
+applyBtn.Position = UDim2.new(0, 20, 0, 100)
+applyBtn.BackgroundColor3 = Color3.fromRGB(100,180,100)
+applyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+applyBtn.Font = Enum.Font.SourceSansSemibold
+applyBtn.TextSize = 16
+applyBtn.Parent = menu
+
+local cancelBtn = Instance.new("TextButton")
+cancelBtn.Text = "Cancel"
+cancelBtn.Size = UDim2.new(0, 70, 0, 28)
+cancelBtn.Position = UDim2.new(0, 90, 0, 100)
+cancelBtn.BackgroundColor3 = Color3.fromRGB(180,100,100)
+cancelBtn.TextColor3 = Color3.fromRGB(255,255,255)
+cancelBtn.Font = Enum.Font.SourceSansSemibold
+cancelBtn.TextSize = 16
+cancelBtn.Parent = menu
+
+local floatActive = false
+local floatEndTime = 0
+
+local function MoveUp()
+    local character = player.Character or player.CharacterAdded:Wait()
+    if character then
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local startCFrame = character:GetPivot()
+            local newY = startCFrame.Position.Y + 4
+            local newCFrame = CFrame.new(startCFrame.Position.X, newY, startCFrame.Position.Z) * startCFrame.Rotation
+            character:PivotTo(newCFrame)
+            local bv = Instance.new("BodyVelocity")
+            bv.Name = "FloatVelocity"
+            bv.MaxForce = Vector3.new(0, math.huge, 0)
+            bv.Velocity = Vector3.new(0, 0, 0)
+            bv.Parent = root
+            floatActive = true
+            floatEndTime = tick() + 3
+            task.spawn(function()
+                task.wait(3)
+                if bv and bv.Parent then
+                    bv:Destroy()
+                end
+                floatActive = false
+            end)
+        end
+    end
+end
+
+btn.MouseButton1Click:Connect(MoveUp)
+
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.Space then
+        if floatActive then
+            local character = player.Character
+            if character then
+                local root = character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local currentCFrame = character:GetPivot()
+                    local newY = currentCFrame.Position.Y + 1
+                    local newCFrame = CFrame.new(currentCFrame.Position.X, newY, currentCFrame.Position.Z) * currentCFrame.Rotation
+                    character:PivotTo(newCFrame)
+                end
+            end
+        end
+    end
+end)
+
+local function SpawnPlatform()
+    local character = player.Character or player.CharacterAdded:Wait()
+    if character then
+        local charCFrame = character:GetPivot()
+        local platformY = charCFrame.Position.Y + 4
+        local platform = Instance.new("Part")
+        platform.Name = "PlayerPlatform"
+        platform.Size = Vector3.new(8, 1, 8)
+        platform.Position = Vector3.new(charCFrame.Position.X, platformY, charCFrame.Position.Z)
+        platform.Anchored = true
+        platform.CanCollide = true
+        platform.TopSurface = Enum.SurfaceType.Smooth
+        platform.BottomSurface = Enum.SurfaceType.Smooth
+        platform.Color = Color3.fromRGB(120, 120, 200)
+        platform.Parent = workspace
+
+        local offsetAbovePlatform = 2.5
+        local newCharY = platformY + offsetAbovePlatform
+        local newCFrame = CFrame.new(platform.Position.X, newCharY, platform.Position.Z) * charCFrame.Rotation
+        character:PivotTo(newCFrame)
+    end
+end
+
+spawnBtn.MouseButton1Click:Connect(SpawnPlatform)
+
+spawnBtn.MouseButton2Click:Connect(function()
+    for i, obj in workspace:GetChildren() do
+        if obj:IsA("Part") and obj.Name == "PlayerPlatform" then
+            obj:Destroy()
+        end
+    end
+end)
+
+applyBtn.MouseButton1Click:Connect(function()
+    local h = tonumber(heightBox.Text)
+    if h and h > 0 then
+        moveHeight = h
+    end
+    local s = tonumber(speedBox.Text)
+    if s and s >= 0 then
+        moveSpeed = s
+    end
+    menu.Visible = false
+end)
+
+cancelBtn.MouseButton1Click:Connect(function()
+    menu.Visible = false
+end)
+
+gui.InputBegan:Connect(function(input)
+    if menu.Visible and input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local mouse = game:GetService("UserInputService"):GetMouseLocation()
+        local menuAbsPos = menu.AbsolutePosition
+        local menuAbsSize = menu.AbsoluteSize
+        if mouse.X < menuAbsPos.X or mouse.X > menuAbsPos.X + menuAbsSize.X or mouse.Y < menuAbsPos.Y or mouse.Y > menuAbsPos.Y + menuAbsSize.Y then
+            menu.Visible = false
+        end
+    end
+end)
+
+local espEnabled = false
+local espManagerNames = {}
+local espObjects = {}
+local espSelectionBoxes = {}
+
+local function clearESP()
+    for i, gui in espObjects do
+        if gui and gui.Parent then
+            gui:Destroy()
+        end
+    end
+    espObjects = {}
+    for i, sel in espSelectionBoxes do
+        if sel and sel.Parent then
+            sel:Destroy()
+        end
+    end
+    espSelectionBoxes = {}
+end
+
+local function splitNames(text)
+    local names = {}
+    local count = 0
+    for name in string.gmatch(text, "[^,%s]+") do
+        if count < 50 then
+            names[#names+1] = name
+            count = count + 1
+        else
+            break
+        end
+    end
+    return names
+end
+
+local function updateESP()
+    clearESP()
+    if not espEnabled then return end
+    if #espManagerNames == 0 then return end
+    for i, obj in workspace:GetChildren() do
+        for j, targetName in espManagerNames do
+            if (obj:IsA("Part") or obj:IsA("Model")) and obj.Name == targetName then
+                local billboard = Instance.new("BillboardGui")
+                billboard.Name = "ESPName"
+                billboard.Size = UDim2.new(0, 120, 0, 32)
+                billboard.AlwaysOnTop = true
+                billboard.LightInfluence = 0
+                billboard.MaxDistance = 500
+                billboard.Parent = obj
+
+                local adornee = nil
+                if obj:IsA("Part") then
+                    adornee = obj
+                elseif obj:IsA("Model") then
+                    for k, child in obj:GetChildren() do
+                        if child:IsA("BasePart") then
+                            adornee = child
+                            break
+                        end
+                    end
+                end
+                billboard.Adornee = adornee
+
+                local label = Instance.new("TextLabel")
+                label.Size = UDim2.new(1, 0, 1, 0)
+                label.BackgroundTransparency = 1
+                label.Text = obj.Name
+                label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                label.Font = Enum.Font.SourceSansBold
+                label.TextSize = 22
+                label.Parent = billboard
+
+                table.insert(espObjects, billboard)
+
+                if adornee and adornee:IsA("BasePart") then
+                    local sel = Instance.new("SelectionBox")
+                    sel.Name = "ESPSelection"
+                    sel.Adornee = adornee
+                    sel.LineThickness = 0.08
+                    sel.Color3 = Color3.fromRGB(255, 255, 0)
+                    sel.SurfaceTransparency = 0.7
+                    sel.Parent = adornee
+                    table.insert(espSelectionBoxes, sel)
+                end
+            end
+        end
+    end
+end
+
+-- ESP BUTTON: Toggle ESP and show/hide ESP settings UI
+espBtn.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+    espManagerFrame.Visible = espEnabled
+    if espEnabled then
+        updateESP()
+        espBtn.Text = "ESP (Включен)"
+        espBtn.BackgroundColor3 = Color3.fromRGB(120, 180, 120)
+        -- Show message label if there is a last entered name
+        if #espManagerNames > 0 then
+            espMessageLabel.Text = "Вы ввели: " .. espManagerNames[#espManagerNames]
+            espMessageLabel.Visible = true
+        else
+            espMessageLabel.Text = ""
+            espMessageLabel.Visible = false
+        end
+    else
+        clearESP()
+        espBtn.Text = "ESP"
+        espBtn.BackgroundColor3 = Color3.fromRGB(180, 80, 80)
+        espMessageLabel.Visible = false
+    end
+end)
+
+-- Add ESP name from manager UI
+espAddBtn.MouseButton1Click:Connect(function()
+    local nameToAdd = espManagerBox.Text
+    if nameToAdd ~= "" and #espManagerNames < 50 then
+        local exists = false
+        for i, n in espManagerNames do
+            if n == nameToAdd then
+                exists = true
+                break
+            end
+        end
+        if not exists then
+            espManagerNames[#espManagerNames+1] = nameToAdd
+            espManagerBox.Text = ""
+            if espEnabled then
+                updateESP()
+            end
+            -- Show message at bottom with entered name and keep it visible
+            espMessageLabel.Text = "Вы ввели: " .. nameToAdd
+            espMessageLabel.Visible = true
+        end
+    end
+end)
+
+-- Update ESP in real-time as user types, only if ESP is enabled
+espManagerBox:GetPropertyChangedSignal("Text"):Connect(function()
+    if espEnabled then
+        updateESP()
+    end
+end)
